@@ -1,8 +1,12 @@
 [package]
+description = "Benchmark suite comparing exact Eisenstein (hexagonal lattice) arithmetic against IEEE 754 floating point for drift, iteration, snapping and norms"
 license = "MIT"
+repository = "https://github.com/SuperInstance/eisenstein-bench"
+readme = "README.md"
+keywords = ["benchmark", "eisenstein", "hexagonal", "exact-arithmetic", "lattice"]
+categories = ["command-line-utilities", "science"]
 name = "eisenstein-bench"
 version = "0.1.0"
 edition = "2024"
-
 [dependencies]
 eisenstein = "0.3"
