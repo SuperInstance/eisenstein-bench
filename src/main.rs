@@ -2,11 +2,8 @@ use std::env;
 use std::time::Instant;
 
 use eisenstein::{E12, HexDisk};
+use eisenstein_bench::{DEFAULT_ITERATIONS, DEFAULT_RADIUS, DEFAULT_ROTATIONS};
 
-// ── Defaults ────────────────────────────────────────────────────────────────
-const DEFAULT_ROTATIONS: u64 = 10_000;
-const DEFAULT_RADIUS: u32 = 1_000;
-const DEFAULT_ITERATIONS: u64 = 100_000;
 
 // ── Main ────────────────────────────────────────────────────────────────────
 fn main() {

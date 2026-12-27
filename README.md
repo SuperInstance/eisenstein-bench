@@ -9,7 +9,7 @@ No cherry-picked numbers. No "up to X% faster" hedging. You run it, you see the 
 ## Install
 
 ```bash
-cargo install --git https://github.com/SuperInstance/eisenstein-bench
+cargo install eisenstein-bench
 ```
 
 ## Commands
