@@ -71,3 +71,16 @@ Part of the **[Eisenstein hex integer ecosystem](https://github.com/SuperInstanc
 ## License
 
 MIT
+
+## Limitations
+
+Timings are single-machine, single-run wall-clock numbers: compare the
+exact-vs-float *drift* column across machines, not the microsecond
+column. The benchmarks exercise the `eisenstein` crate's E12 arithmetic;
+they are not a general lattice benchmark suite and say nothing about
+workloads outside drift/iteration/snapping/norms.
+
+Library use: `eisenstein-bench = "0.1"` re-exports `E12`/`HexDisk` and
+the benchmark defaults; smallest runnable use is
+`cargo run --example basic`. Related:
+[slackwater-lattice-core](https://crates.io/crates/slackwater-lattice-core).

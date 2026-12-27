@@ -4,7 +4,6 @@ use std::time::Instant;
 use eisenstein::{E12, HexDisk};
 use eisenstein_bench::{DEFAULT_ITERATIONS, DEFAULT_RADIUS, DEFAULT_ROTATIONS};
 
-
 // ── Main ────────────────────────────────────────────────────────────────────
 fn main() {
     let args: Vec<String> = env::args().collect();
@@ -59,7 +58,7 @@ fn fmt_comma(n: u64) -> String {
     let s = n.to_string();
     let mut out = String::with_capacity(s.len() + s.len() / 3);
     for (i, c) in s.chars().enumerate() {
-        if i > 0 && (s.len() - i) % 3 == 0 {
+        if i > 0 && (s.len() - i).is_multiple_of(3) {
             out.push(',');
         }
         out.push(c);
@@ -177,42 +176,66 @@ fn cmd_drift(args: &[String]) {
 
     // Compare multiplication results
     let (e12_cart_r, e12_cart_i) = e12_to_complex(e12_prod);
-    let mul_drift = ((f_complex_r - e12_cart_r).powi(2) + (f_complex_i - e12_cart_i).powi(2)).sqrt();
+    let mul_drift =
+        ((f_complex_r - e12_cart_r).powi(2) + (f_complex_i - e12_cart_i).powi(2)).sqrt();
 
     // ── Output ──
-    println!("E12 Drift Benchmark — {} rotations + {} multiplications", fmt_comma(total_rots), mul_iters);
+    println!(
+        "E12 Drift Benchmark — {} rotations + {} multiplications",
+        fmt_comma(total_rots),
+        mul_iters
+    );
     println!("════════════════════════════════════════════════════════════");
     println!();
-    println!("── Rotation Test: {} × 60° rotation of (5, 0) ──", fmt_comma(total_rots));
+    println!(
+        "── Rotation Test: {} × 60° rotation of (5, 0) ──",
+        fmt_comma(total_rots)
+    );
     println!(
         "E12:   (5, 0) → ({}, {})    norm: {}    time: {}",
-        e12_pos.a(), e12_pos.b(), e12_pos.norm(), fmt_duration(e12_rot_time),
+        e12_pos.a(),
+        e12_pos.b(),
+        e12_pos.norm(),
+        fmt_duration(e12_rot_time),
     );
     println!(
         "Float: → ({:.10}, {:.10})   time: {}",
-        fx, fy, fmt_duration(float_rot_time),
+        fx,
+        fy,
+        fmt_duration(float_rot_time),
     );
-    println!(
-        "                        rotation drift: {:.15}",
-        rot_drift,
-    );
+    println!("                        rotation drift: {:.15}", rot_drift,);
     if e12_rot_exact && rot_drift < 1e-10 {
-        println!("✅ BOTH EXACT — E12 and float agree at {} rotations.", fmt_comma(total_rots));
+        println!(
+            "✅ BOTH EXACT — E12 and float agree at {} rotations.",
+            fmt_comma(total_rots)
+        );
     } else if e12_rot_exact {
-        println!("✅ ZERO DRIFT — E12 exact. Float drifted {:.15} units.", rot_drift);
+        println!(
+            "✅ ZERO DRIFT — E12 exact. Float drifted {:.15} units.",
+            rot_drift
+        );
     } else {
         println!("⚠️  DRIFT DETECTED — E12 mismatch!");
     }
 
     println!();
-    println!("── Multiplication Test: (7,3) × (3,-1) repeated {} times ──", mul_iters);
+    println!(
+        "── Multiplication Test: (7,3) × (3,-1) repeated {} times ──",
+        mul_iters
+    );
     println!(
         "E12:   ({}, {})    norm: {}    time: {}",
-        e12_prod.a(), e12_prod.b(), e12_prod.norm(), fmt_duration(e12_mul_time),
+        e12_prod.a(),
+        e12_prod.b(),
+        e12_prod.norm(),
+        fmt_duration(e12_mul_time),
     );
     println!(
         "Float: ({:.6}, {:.6})   time: {}",
-        f_complex_r, f_complex_i, fmt_duration(float_mul_time),
+        f_complex_r,
+        f_complex_i,
+        fmt_duration(float_mul_time),
     );
     println!(
         "                        multiplication drift: {:.15}",
@@ -226,7 +249,10 @@ fn cmd_drift(args: &[String]) {
     if mul_drift < 1e-10 {
         println!("✅ Float matches E12 within tolerance.");
     } else {
-        println!("⚠️  Float drifted {:.15} from E12 exact after {} multiplications.", mul_drift, mul_iters);
+        println!(
+            "⚠️  Float drifted {:.15} from E12 exact after {} multiplications.",
+            mul_drift, mul_iters
+        );
     }
 }
 
@@ -260,7 +286,11 @@ fn cmd_disk(args: &[String]) {
     if count == expected {
         println!("✅ Count matches formula exactly.");
     } else {
-        println!("❌ Count mismatch! Expected {}, got {}", fmt_comma(expected), fmt_comma(count));
+        println!(
+            "❌ Count mismatch! Expected {}, got {}",
+            fmt_comma(expected),
+            fmt_comma(count)
+        );
     }
 }
 
@@ -272,7 +302,9 @@ fn cmd_snap(args: &[String]) {
 
     let angles: Vec<f64> = (0..iterations)
         .map(|i| {
-            let state = (i as u64).wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+            let state = i
+                .wrapping_mul(6364136223846793005)
+                .wrapping_add(1442695040888963407);
             (state as f64 / u64::MAX as f64) * 2.0 * std::f64::consts::PI
         })
         .collect();
@@ -289,7 +321,10 @@ fn cmd_snap(args: &[String]) {
     println!("════════════════════════════════════════════════════════════");
     println!("Total time:  {}", fmt_duration(elapsed));
     println!("Per call:    {per_call:.0} ns");
-    println!("Throughput:  {:.0} calls/sec", iterations as f64 / elapsed.as_secs_f64());
+    println!(
+        "Throughput:  {:.0} calls/sec",
+        iterations as f64 / elapsed.as_secs_f64()
+    );
 }
 
 // ── Norm command ────────────────────────────────────────────────────────────
@@ -300,7 +335,9 @@ fn cmd_norm(args: &[String]) {
 
     let pairs: Vec<(E12, E12)> = (0..iterations)
         .map(|i| {
-            let s = (i as u64).wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+            let s = i
+                .wrapping_mul(6364136223846793005)
+                .wrapping_add(1442695040888963407);
             let a1 = ((s >> 32) & 0xFF) as i32 - 128;
             let b1 = ((s >> 16) & 0xFF) as i32 - 128;
             let a2 = ((s >> 8) & 0xFF) as i32 - 128;
@@ -329,15 +366,29 @@ fn cmd_norm(args: &[String]) {
 
     println!("Norm Benchmark — {} iterations", fmt_comma(iterations));
     println!("════════════════════════════════════════════════════════════");
-    println!("E12 norm (a²-ab+b², integer):  {}   time: {}", fmt_comma(e12_sum), fmt_duration(e12_time));
-    println!("Float sqrt(a²-ab+b²):          {:.0}   time: {}", float_sum, fmt_duration(float_time));
+    println!(
+        "E12 norm (a²-ab+b², integer):  {}   time: {}",
+        fmt_comma(e12_sum),
+        fmt_duration(e12_time)
+    );
+    println!(
+        "Float sqrt(a²-ab+b²):          {:.0}   time: {}",
+        float_sum,
+        fmt_duration(float_time)
+    );
     let e12_per = e12_time.as_nanos() as f64 / iterations as f64;
     let float_per = float_time.as_nanos() as f64 / iterations as f64;
     println!("Per call — E12: {e12_per:.1} ns | Float: {float_per:.1} ns");
     if e12_per < float_per {
-        println!("✅ E12 norm is {:.1}x faster than float hypot", float_per / e12_per);
+        println!(
+            "✅ E12 norm is {:.1}x faster than float hypot",
+            float_per / e12_per
+        );
     } else {
-        println!("⚡ Float hypot is {:.1}x faster (but E12 is exact)", e12_per / float_per);
+        println!(
+            "⚡ Float hypot is {:.1}x faster (but E12 is exact)",
+            e12_per / float_per
+        );
     }
 }
 
@@ -372,7 +423,11 @@ fn cmd_full(args: &[String]) {
             name: "drift (rotate)",
             time_us: elapsed.as_micros(),
             detail: format!("{} rotations of (5,0)", fmt_comma(rotations)),
-            verdict: if exact { "✅ ZERO DRIFT".into() } else { "❌ DRIFT".into() },
+            verdict: if exact {
+                "✅ ZERO DRIFT".into()
+            } else {
+                "❌ DRIFT".into()
+            },
         });
 
         // Float drift
@@ -406,7 +461,11 @@ fn cmd_full(args: &[String]) {
         results.push(BenchResult {
             name: "disk",
             time_us: elapsed.as_micros(),
-            detail: format!("radius={}, {} pts", fmt_comma(radius as u64), fmt_comma(count)),
+            detail: format!(
+                "radius={}, {} pts",
+                fmt_comma(radius as u64),
+                fmt_comma(count)
+            ),
             verdict: format!("{} pts in {}", fmt_comma(count), fmt_duration(elapsed)),
         });
     }
@@ -416,7 +475,9 @@ fn cmd_full(args: &[String]) {
         let iterations = 100_000u64;
         let t0 = Instant::now();
         for i in 0..iterations {
-            let state = (i as u64).wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+            let state = i
+                .wrapping_mul(6364136223846793005)
+                .wrapping_add(1442695040888963407);
             let angle = (state as f64 / u64::MAX as f64) * 2.0 * std::f64::consts::PI;
             let _ = E12::snap_from_angle(angle);
         }
@@ -436,7 +497,9 @@ fn cmd_full(args: &[String]) {
         let t0 = Instant::now();
         let mut sum = 0u64;
         for i in 0..iterations {
-            let s = (i as u64).wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+            let s = i
+                .wrapping_mul(6364136223846793005)
+                .wrapping_add(1442695040888963407);
             let a = ((s >> 32) & 0xFF) as i32 - 128;
             let b = ((s >> 16) & 0xFF) as i32 - 128;
             sum += E12::new(a, b).norm();
@@ -467,10 +530,12 @@ fn cmd_full(args: &[String]) {
         println!("├────────────────┼──────────────┼──────────────────────────────────────────┤");
         for r in &results {
             let detail_trunc: String = r.detail.chars().take(40).collect();
-            println!("│ {:<14} │ {:>12} │ {:<40} │",
+            println!(
+                "│ {:<14} │ {:>12} │ {:<40} │",
                 r.name,
                 fmt_duration(std::time::Duration::from_micros(r.time_us as u64)),
-                detail_trunc);
+                detail_trunc
+            );
         }
         println!("└────────────────┴──────────────┴──────────────────────────────────────────┘");
         for r in &results {

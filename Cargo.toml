@@ -7,7 +7,7 @@ documentation = "https://docs.rs/eisenstein-bench"
 keywords = ["benchmark", "eisenstein", "hexagonal", "exact-arithmetic", "lattice"]
 categories = ["command-line-utilities", "science"]
 name = "eisenstein-bench"
-version = "0.1.1"
+version = "0.1.2"
 edition = "2024"
 [dependencies]
 eisenstein = "0.3"
